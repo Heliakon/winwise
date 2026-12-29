@@ -22,6 +22,8 @@ jobs:
         run: node tools/test-data.mjs
       - name: Check translations
         run: node tools/test-i18n.mjs
+      - name: Check service links, selection summary and accessibility basics
+        run: node tools/test-app.mjs
       - name: Check dependencies with mock services (PowerShell 7)
         shell: pwsh
         run: ./tools/test-script-dependencies.ps1

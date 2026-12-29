@@ -44,7 +44,7 @@
     <div class="header-utilities"><span class="os-tag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h7v6H2zm9 0h7v6h-7zM2 11h7v6H2zm9 0h7v6h-7z" fill="currentColor"/></svg>Windows 11</span><nav class="header-resources" aria-label="Tools and recovery" data-i18n-attr="aria-label:header.resources"><a href="#tools" data-view="tools" data-i18n="nav.tools">Useful tools</a><a href="#backup" data-view="backup" data-i18n="nav.backup"><span><span class="nav-backup">Backup</span> options</span></a><a href="#repair" data-view="repair" class="nav-repair-link" data-i18n="nav.repair"><span><span class="nav-repair">Repair</span> options</span></a></nav><div class="language-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:language.label"><button type="button" data-language="en" lang="en" aria-pressed="true">English</button><button type="button" data-language="pl" lang="pl" aria-pressed="false">Polski</button><button type="button" data-language="sv" lang="sv" aria-pressed="false">Svenska</button></div><div class="appearance-controls"><button id="motion-toggle" class="appearance-button" aria-label="Pause background animation" title="Pause background animation"><svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg></button><button id="theme-toggle" class="appearance-button theme-toggle" aria-label="Switch to light mode" title="Switch to light mode"><svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5 9 9 0 1 0 20.5 14.2Z"/></svg><span class="theme-toggle-label">Light mode</span></button></div></div>
   </div></header>
   <main class="page-shell">
-    <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow" data-i18n="intro.eyebrow"><span class="tiny-line"></span>A LITTLE LESS IN THE BACKGROUND</p><h1 id="page-title" data-i18n="intro.title">Windows 11 services<span>.</span></h1><p class="intro-copy" data-i18n="intro.copy">Find what you can turn off. Understand what may be unnecessarily slowing down your computer.</p></div><div class="intro-action"><a class="primary-button" href="#builder" data-view="builder" data-i18n="intro.build"><span data-icon="terminal"></span>Build a PowerShell script <span aria-hidden="true">↗</span></a><span class="builder-button-note" data-i18n="intro.buildNote">Select services using the creator, then download the script.</span><span><span data-i18n="intro.updated">Updated</span> <time datetime="2026-11-03" data-i18n-date>November 3, 2026</time></span></div></section>
+    <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow" data-i18n="intro.eyebrow"><span class="tiny-line"></span>A LITTLE LESS IN THE BACKGROUND</p><h1 id="page-title" data-i18n="intro.title">Windows 11 services<span>.</span></h1><p class="intro-copy" data-i18n="intro.copy">Find what you can turn off. Understand what may be unnecessarily slowing down your computer.</p></div><div class="intro-action"><a class="primary-button" href="#builder" data-view="builder" data-i18n="intro.build"><span data-icon="terminal"></span>Build a PowerShell script <span aria-hidden="true">↗</span></a><span class="builder-button-note" data-i18n="intro.buildNote">Select services using the creator, then download the script.</span><span><span data-i18n="intro.updated">Updated</span> <time datetime="2026-12-29" data-i18n-date>December 29, 2026</time></span></div></section>
     <div class="directory-stage">
     <section id="welcome" class="launch-panel" aria-labelledby="launch-title" hidden>
       <canvas class="launch-glass" id="launch-glass" aria-hidden="true"></canvas>
@@ -66,7 +66,7 @@
       <div class="launch-bottom" aria-hidden="true"><span data-i18n="launch.tagline">UNDERSTAND · CHOOSE · CONTROL</span><svg class="launch-gears" id="launch-gears" viewBox="45 15 590 520" focusable="false"></svg></div>
     </section>
     <section class="overview" aria-label="Guide overview" data-i18n-attr="aria-label:overview.label">
-      <button class="overview-total" type="button" data-category="all" aria-label="Show all services" data-i18n-attr="aria-label:overview.allLabel"><span class="overview-icon" data-icon="grid"></span><span class="overview-total-copy"><strong id="total-stat">—</strong><span id="total-label">services explained</span></span><span class="stat-annotation" data-i18n="overview.annotation">One place to understand<br>what’s running.</span></button>
+      <button class="overview-total" type="button" data-category="all"><span class="overview-icon" data-icon="grid"></span><span class="overview-total-copy"><strong id="total-stat">—</strong><span id="total-label">services explained</span></span><span class="stat-annotation" data-i18n="overview.annotation">One place to understand<br>what’s running.</span><span class="sr-only" data-i18n="overview.allLabel">Show all services</span></button>
       <button class="overview-item" data-category="privacy"><span class="overview-icon purple" data-icon="shield"></span><div data-i18n="overview.privacy"><strong>Privacy</strong><span>Limit data &amp; connected features</span></div><span class="overview-arrow" aria-hidden="true">↗</span></button>
       <button class="overview-item" data-category="performance"><span class="overview-icon mint" data-icon="gauge"></span><div data-i18n="overview.performance"><strong>Performance</strong><span>Review background activity</span></div><span class="overview-arrow" aria-hidden="true">↗</span></button>
     </section>
@@ -90,63 +90,63 @@
       <div class="tools-grid">
         <article class="tool-card tool-card-featured" aria-labelledby="tool-powertoys">
           <div class="tool-card-top"><span class="tool-icon" data-icon="sliders"></span><span class="tool-category">Everyday productivity</span><span class="tool-pick">Start here</span></div>
-          <h3 id="tool-powertoys">Microsoft PowerToys</h3><p class="tool-publisher">Microsoft Corporation · Free &amp; open source</p>
+          <h2 id="tool-powertoys">Microsoft PowerToys</h2><p class="tool-publisher">Microsoft Corporation · Free &amp; open source</p>
           <p>Arrange windows with FancyZones, rename files in bulk with PowerRename, and preview files with Peek. A collection of useful additions to Windows.</p>
           <p class="tool-detail">Choose which utilities to enable in PowerToys Settings.</p>
           <div class="tool-links"><a class="tool-download" href="https://apps.microsoft.com/detail/xp89dcgq3k6vld" target="_blank" rel="noopener noreferrer">Get PowerToys <span data-icon="external"></span></a><a href="https://learn.microsoft.com/en-us/windows/powertoys/" target="_blank" rel="noopener noreferrer">Microsoft guide</a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-everything">
           <div class="tool-card-top"><span class="tool-icon" data-icon="search"></span><span class="tool-category">Find files</span></div>
-          <h3 id="tool-everything">Everything</h3><p class="tool-publisher">voidtools</p>
+          <h2 id="tool-everything">Everything</h2><p class="tool-publisher">voidtools</p>
           <p>Find files and folders by name as you type. Useful when you remember a filename but not where you saved it.</p>
           <p class="tool-detail">Focused on filenames. Keep Windows Search for Outlook and other features that depend on its index.</p>
           <div class="tool-links"><a class="tool-download" href="https://www.voidtools.com/downloads/" target="_blank" rel="noopener noreferrer">Get Everything <span data-icon="external"></span></a><a href="https://www.voidtools.com/support/everything/" target="_blank" rel="noopener noreferrer">Official guide</a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-sharex">
           <div class="tool-card-top"><span class="tool-icon" data-icon="monitor"></span><span class="tool-category">Capture &amp; explain</span></div>
-          <h3 id="tool-sharex">ShareX</h3><p class="tool-publisher">ShareX team · Free &amp; open source</p>
+          <h2 id="tool-sharex">ShareX</h2><p class="tool-publisher">ShareX team · Free &amp; open source</p>
           <p>Capture and annotate screenshots, record a screen or GIF, and build shortcuts for repeat capture tasks.</p>
           <p class="tool-detail">Review its after-capture tasks to choose whether captures stay local or are uploaded.</p>
           <div class="tool-links"><a class="tool-download" href="https://getsharex.com/" target="_blank" rel="noopener noreferrer">Get ShareX <span data-icon="external"></span></a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-nanazip">
           <div class="tool-card-top"><span class="tool-icon" data-icon="cube"></span><span class="tool-category">Work with archives</span></div>
-          <h3 id="tool-nanazip">NanaZip</h3><p class="tool-publisher">M2-Team · Open source</p>
+          <h2 id="tool-nanazip">NanaZip</h2><p class="tool-publisher">M2-Team · Open source</p>
           <p>A file archiver based on 7-Zip, with integration into the Windows 11 right-click menu and support for many archive formats.</p>
           <p class="tool-detail">Choose the stable NanaZip release for everyday use.</p>
           <div class="tool-links"><a class="tool-download" href="https://apps.microsoft.com/detail/9n8g7tscl18r" target="_blank" rel="noopener noreferrer">Get NanaZip <span data-icon="external"></span></a><a href="https://github.com/M2Team/NanaZip" target="_blank" rel="noopener noreferrer">Official project</a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-process-explorer">
           <div class="tool-card-top"><span class="tool-icon" data-icon="gauge"></span><span class="tool-category">Understand processes</span></div>
-          <h3 id="tool-process-explorer">Process Explorer</h3><p class="tool-publisher">Microsoft Sysinternals</p>
+          <h2 id="tool-process-explorer">Process Explorer</h2><p class="tool-publisher">Microsoft Sysinternals</p>
           <p>Look deeper into running processes and their loaded files. Find which program is holding a file open when Windows won’t let you move or delete it.</p>
           <p class="tool-detail">Useful for investigating an unfamiliar background process before deciding what to change.</p>
           <div class="tool-links"><a class="tool-download" href="https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer" target="_blank" rel="noopener noreferrer">Get Process Explorer <span data-icon="external"></span></a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-autoruns">
           <div class="tool-card-top"><span class="tool-icon" data-icon="terminal"></span><span class="tool-category">Review startup · Advanced</span></div>
-          <h3 id="tool-autoruns">Autoruns</h3><p class="tool-publisher">Microsoft Sysinternals</p>
+          <h2 id="tool-autoruns">Autoruns</h2><p class="tool-publisher">Microsoft Sysinternals</p>
           <p>See what starts automatically, including sign-in entries, scheduled tasks, services, and Explorer extensions.</p>
           <p class="tool-detail">Use Hide Signed Microsoft Entries to focus on third-party items. Review each entry before disabling it.</p>
           <div class="tool-links"><a class="tool-download" href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns" target="_blank" rel="noopener noreferrer">Get Autoruns <span data-icon="external"></span></a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-warp">
           <div class="tool-card-top"><span class="tool-icon" data-icon="terminal"></span><span class="tool-category">Work in the terminal</span></div>
-          <h3 id="tool-warp">Warp</h3><p class="tool-publisher">Warp</p>
+          <h2 id="tool-warp">Warp</h2><p class="tool-publisher">Warp</p>
           <p>Run PowerShell commands in a modern terminal with tabs, split panes, and command output grouped into blocks. Built-in AI can help with command-line tasks.</p>
           <p class="tool-detail">Supports both Windows PowerShell and PowerShell 7. Choose your preferred shell in Settings.</p>
           <div class="tool-links"><a class="tool-download" href="https://www.warp.dev/download" target="_blank" rel="noopener noreferrer">Get Warp <span data-icon="external"></span></a><a href="https://docs.warp.dev/getting-started/migrate-to-warp/migrate-to-warp-from-windows-terminal" target="_blank" rel="noopener noreferrer">Windows guide</a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-zed">
           <div class="tool-card-top"><span class="tool-icon" data-icon="keyboard"></span><span class="tool-category">Edit code</span></div>
-          <h3 id="tool-zed">Zed</h3><p class="tool-publisher">Zed Industries</p>
+          <h2 id="tool-zed">Zed</h2><p class="tool-publisher">Zed Industries</p>
           <p>A native code editor built for responsive editing and collaboration. Work with language extensions, navigate projects, and use coding agents in the editor.</p>
           <p class="tool-detail">Built-in WSL support lets you edit projects inside a Linux environment from Windows.</p>
           <div class="tool-links"><a class="tool-download" href="https://zed.dev/download" target="_blank" rel="noopener noreferrer">Get Zed <span data-icon="external"></span></a><a href="https://zed.dev/windows" target="_blank" rel="noopener noreferrer">Zed on Windows</a></div>
         </article>
         <article class="tool-card" aria-labelledby="tool-localsend">
           <div class="tool-card-top"><span class="tool-icon" data-icon="network"></span><span class="tool-category">Share between devices</span></div>
-          <h3 id="tool-localsend">LocalSend</h3><p class="tool-publisher">LocalSend · Free &amp; open source</p>
+          <h2 id="tool-localsend">LocalSend</h2><p class="tool-publisher">LocalSend · Free &amp; open source</p>
           <p>Send photos, files, and text between your PC and nearby phones or computers over your local network. No cloud upload or account needed.</p>
           <p class="tool-detail">Install it on both devices and connect them to the same local network. Works across Windows, macOS, Linux, Android, and iOS.</p>
           <div class="tool-links"><a class="tool-download" href="https://localsend.org/download" target="_blank" rel="noopener noreferrer">Get LocalSend <span data-icon="external"></span></a><a href="https://localsend.org/" target="_blank" rel="noopener noreferrer">How it works</a></div>
@@ -667,7 +667,7 @@
                 <li>For most PCs, Microsoft’s Media Creation Tool, which makes media for x64 PCs. For Windows on Arm, use Microsoft’s <a href="https://www.microsoft.com/software-download/windows11arm64" target="_blank" rel="noopener noreferrer">Windows 11 Arm64 download</a>, which may need drivers from your PC’s manufacturer to start, or your manufacturer’s recovery media.</li>
               </ul>
               <p class="backup-limits">For the best driver compatibility on any PC, Microsoft suggests checking whether your manufacturer offers its own recovery media.</p>
-              <div class="backup-source-links"><a class="source-link" href="https://support.microsoft.com/en-us/windows/deployment/install-upgrade/create-installation-media-for-windows" target="_blank" rel="noopener noreferrer">Microsoft: create installation media <span aria-hidden="true">↗</span></a><a class="source-link" href="https://support.microsoft.com/en-us/windows/deployment/install-upgrade/reinstall-windows-with-the-installation-media" target="_blank" rel="noopener noreferrer">Microsoft: reinstall with installation media <span aria-hidden="true">↗</span></a></div>
+              <div class="backup-source-links"><a class="source-link" href="https://support.microsoft.com/en-us/windows/deployment/install-upgrade/create-installation-media-for-windows" target="_blank" rel="noopener noreferrer">Microsoft: create installation media <span aria-hidden="true">↗</span></a><a class="source-link" href="https://support.microsoft.com/en-us/windows/deployment/install-upgrade/reinstall-windows-with-the-installation-media" target="_blank" rel="noopener noreferrer">Microsoft: reinstall with installation media <span aria-hidden="true">↗</span></a><a class="source-link" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-multiple-hard-drives?view=windows-11" target="_blank" rel="noopener noreferrer">Microsoft: PCs with more than one drive <span aria-hidden="true">↗</span></a></div>
             </div>
             <div class="backup-main">
               <h3 class="backup-subheading">Watch out</h3>
@@ -693,9 +693,16 @@
                 <div>
                   <h4>3. Clean install</h4>
                   <p class="backup-usb-result"><strong>Files, apps, settings:</strong> removed</p>
-                  <div class="backup-warning" role="note"><p><strong>A clean install removes your personal files, apps, settings, and manufacturer customizations.</strong> <a href="#backup" data-view="backup">Back up your files first</a>, then disconnect the drives with your backups.</p></div>
-                  <p>Start the PC from the USB stick, select <strong>Install Windows 11</strong>, and confirm that everything will be deleted. Choose the edition that matches your license. Where Setup lists partitions, delete only those on <strong>Disk 0</strong>, then install to <strong>Disk 0 Unallocated Space</strong>.</p>
-                  <div class="backup-warning" role="note"><p><strong>Don’t change partitions on any other disk,</strong> such as Disk 1. On a PC with more than one drive, that can erase a data drive.</p></div>
+                  <div class="backup-warning" role="note"><p><strong>A clean install removes your personal files, apps, settings, and manufacturer customizations.</strong> Deleting a partition on the wrong drive also erases the data on that drive. Don’t start without <a href="#backup" data-view="backup">a backup</a> that you have checked.</p></div>
+                  <ol class="backup-steps">
+                    <li><strong>Check your backup.</strong> Open several files from it. If you can’t, stop and make a new backup.</li>
+                    <li><strong>Identify the Windows drive while Windows still runs.</strong> Open Command Prompt as administrator, run <code>diskpart</code>, then <code>list disk</code>. For each disk, run <code>select disk</code> with its number, then <code>detail disk</code>. Find the disk with your Windows volume (usually C) and write down its model, disk ID, location path, and size. These commands only show information. Don’t run any other DiskPart command, and finish with <code>exit</code>. If Windows no longer starts, compare the model and size with your PC’s documentation, and stop if you aren’t sure.</li>
+                    <li><strong>Shut down the PC and disconnect every drive you don’t need,</strong> including the drives with your backups.</li>
+                    <li><strong>Start the PC from the USB stick.</strong> Select <strong>Install Windows 11</strong>, confirm that everything will be deleted, and choose the edition that matches your license. Stop when Setup lists the drives and partitions.</li>
+                    <li><strong>Identify the drive again.</strong> A disk number alone isn’t enough: Disk 0 isn’t always the Windows drive, and numbers can change when drives are added or removed. Press <strong>Shift + F10</strong> to open Command Prompt, repeat the commands from step 2, and compare the model, disk ID, location path, and size with your notes.</li>
+                    <li><strong>If anything doesn’t match or you aren’t sure, stop.</strong> Don’t delete, format, or create partitions. Close Setup and ask your PC’s manufacturer or a qualified technician for help.</li>
+                    <li><strong>Only if everything matches:</strong> delete the partitions on that drive only, select its unallocated space, and select <strong>Next</strong>. Don’t change partitions on any other drive.</li>
+                  </ol>
                 </div>
               </div>
               <p class="backup-limits"><strong>Starting from the USB stick:</strong> if Windows runs, go to <strong>Settings → System → Recovery → Advanced startup → Restart now</strong>, then select <strong>Use a device</strong>. Otherwise use your PC’s boot menu key while it starts; the key varies by manufacturer. A PC that was activated before normally reactivates after reinstalling the same edition.</p>
@@ -734,7 +741,7 @@
         <div class="backup-bottom"><p>Based on Microsoft documentation, checked in October and November 2026. Menu names and availability can change with Windows 11 updates.</p><a class="tools-directory-link" href="#directory" data-view="directory"><span aria-hidden="true">←</span> Back to services</a></div>
       </div>
     </section>
-    <footer class="site-footer"><span class="footer-wordmark">winwise.</span><p>v1.8.1 · <span data-i18n="footer.note">Independent guide. Not affiliated with Microsoft.</span></p><button data-dialog="sources" data-i18n="footer.sources">Scope &amp; sources <span aria-hidden="true">↗</span></button></footer>
+    <footer class="site-footer"><span class="footer-wordmark">winwise.</span><p>v1.9 · <span data-i18n="footer.note">Independent guide. Not affiliated with Microsoft.</span></p><button data-dialog="sources" data-i18n="footer.sources">Scope &amp; sources <span aria-hidden="true">↗</span></button></footer>
   </main>
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-topline"><span id="dialog-eyebrow">SERVICE DETAILS</span><button id="close-dialog" class="icon-button" aria-label="Close details" data-i18n-attr="aria-label:dialog.close"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

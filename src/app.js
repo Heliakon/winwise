@@ -35,7 +35,7 @@ const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function fillIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});}
 const CATEGORIES = [{id:'all',icon:'grid'},{id:'privacy',icon:'shield'},{id:'performance',icon:'gauge'},{id:'optional',icon:'cube'},{id:'essential',icon:'lock'}];
 const categoryName = id => t(`category.${id}.name`);
-const state={category:'all',status:'all',query:'',sort:'recommended',view:'directory',requested:new Set(),selected:new Set(),template:null,templateError:false};
+const state={category:'all',status:'all',query:'',sort:'recommended',view:'directory',requested:new Set(),selected:new Set(),service:null,template:null,templateError:false};
 let toastTimer;
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3200);}
 function recommendationText(s){return s.recommendation||t('status.'+s.status);}
@@ -58,11 +58,12 @@ function renderDirectory(){
   $$('[data-status]').forEach(b=>{b.classList.toggle('selected',b.dataset.status===state.status);b.setAttribute('aria-pressed',String(b.dataset.status===state.status));});
   const results=filterServices(state.category,state.status,state.query,state.sort);
   $('#result-count').innerHTML=t('directory.resultCount',{shown:results.length,total:SERVICES.length});
-  $('#service-list').innerHTML=results.map(s=>`<button class="service-row" data-service="${s.id}" aria-label="${escapeHTML(`${s.name} — ${recommendationText(s)}.${s.bootRisk?' '+t('row.risk'):''} ${t('row.viewDetails')}`)}"><span class="service-identity"><span class="service-icon service-icon-${s.category}">${icon(serviceIcon(s))}</span><span><h3>${escapeHTML(s.name)}</h3><span class="service-code">${escapeHTML(s.id)}${s.perUser?'_…':''}</span></span></span><span class="recommendation-stack">${badge(s)}${riskBadge(s)}${s.bootRisk?.condition?`<span class="risk-condition">${escapeHTML(s.bootRisk.condition)}</span>`:''}</span><span class="row-reason">${escapeHTML(s.description||s.summary)}</span><span class="row-arrow">${icon('arrow')}</span></button>`).join('');
+  $('#service-list').innerHTML=results.map(s=>`<button class="service-row" data-service="${s.id}"><span class="service-identity"><span class="service-icon service-icon-${s.category}">${icon(serviceIcon(s))}</span><span><span class="service-name">${escapeHTML(s.name)}</span><span class="service-code">${escapeHTML(s.id)}${s.perUser?'_…':''}</span></span></span><span class="recommendation-stack">${badge(s)}${riskBadge(s)}${s.bootRisk?.condition?`<span class="risk-condition">${escapeHTML(s.bootRisk.condition)}</span>`:''}</span><span class="row-reason">${escapeHTML(s.description||s.summary)}</span><span class="row-arrow">${icon('arrow')}</span></button>`).join('');
   $('.service-table').hidden=!results.length;$('#empty-state').hidden=!!results.length;
 }
+const knownView=view=>['directory','tools','builder','backup','repair'].includes(view)?view:'directory';
 function setView(view){
-  const nextView=['directory','tools','builder','backup','repair'].includes(view)?view:'directory';
+  const nextView=knownView(view);
   if(nextView!=='directory')window.WinwiseIntro?.dismiss();
   if(state.view!==nextView&&$('#detail-dialog').open)$('#detail-dialog').close();
   state.view=nextView;
@@ -80,10 +81,56 @@ function setLanguage(language,remember){
   if(remember)rememberLanguage(currentLanguage);
   renderCounts();fillIcons();renderDirectory();setView(state.view);
   if($('#builder').children.length){const pickerOpen=$('.individual-picker')?.open;$('#builder').innerHTML='';renderBuilderOnce();$('.individual-picker').open=!!pickerOpen;updateBuilder();}
+  if(state.service&&$('#detail-dialog').open)serviceDetails(state.service);
   document.dispatchEvent(new CustomEvent('winwise:language'));
 }
 function jumpTo(id){const heading=document.getElementById(id);heading?.scrollIntoView({block:'start'});heading?.focus({preventScroll:true});}
 function navigate(view){window.WinwiseIntro?.dismiss();if($('#detail-dialog').open)$('#detail-dialog').close();setView(view);if(location.hash!==`#${state.view}`)history.pushState(null,'',`#${state.view}`);}
+// Service links look like #service/Spooler. The id is a Windows service name, so a link works in every language.
+const SERVICE_ROUTE='#service/';
+const serviceHash=id=>SERVICE_ROUTE+encodeURIComponent(id);
+function linkedService(hash){
+  // decodeURIComponent throws on malformed escapes; service names are case-insensitive in Windows.
+  try{const id=decodeURIComponent(hash.slice(SERVICE_ROUTE.length)).toLowerCase();return SERVICES.find(s=>s.id.toLowerCase()===id);}catch{return undefined;}
+}
+const isOnline=()=>/^https?:$/.test(location.protocol);
+const publicSite=()=>$('link[rel="canonical"]').href;
+// A downloaded copy links to the public guide, so the local file path never ends up in a shared link.
+const serviceLink=id=>(isOnline()?location.origin+location.pathname:publicSite())+serviceHash(id);
+function openService(id){
+  if(location.hash!==serviceHash(id))history.pushState({view:state.view,opened:true},'',serviceHash(id));
+  showRoute();
+}
+function showRoute(initial=false){
+  const dialog=$('#detail-dialog');
+  if(location.hash.startsWith(SERVICE_ROUTE)){
+    const service=linkedService(location.hash);
+    if(service){
+      const view=knownView(history.state?.view??state.view);
+      window.WinwiseIntro?.dismiss();
+      if(initial||view!==state.view)setView(view);
+      if(state.service!==service.id||!dialog.open)serviceDetails(service.id);
+      return;
+    }
+    history.replaceState(null,'','#directory');
+    toast(t('toast.unknownService'));
+  }
+  if(state.service){state.service=null;if(dialog.open)dialog.close();}
+  const view=knownView(location.hash.slice(1));
+  // Skipping an unchanged view keeps the focus the dialog has just restored.
+  if(initial||view!==state.view)setView(view);
+}
+function leaveService(){
+  const id=state.service;
+  if(!id||$('#detail-dialog').open)return;
+  state.service=null;
+  if(linkedService(location.hash)?.id!==id)return;
+  if(history.state?.opened)history.back();
+  else history.replaceState(null,'',`#${state.view}`);
+  // A page opened from a link has no control to return focus to, so use the service's row.
+  // The browser can still report the hidden close button as focused at this point.
+  if(document.activeElement===document.body||$('#detail-dialog').contains(document.activeElement))$(`#service-list [data-service="${id}"]`)?.focus();
+}
 function openDialog(html,eyebrow=t('dialog.serviceDetails')){
   $('#dialog-content').innerHTML=html;$('#dialog-eyebrow').textContent=eyebrow;fillIcons($('#detail-dialog'));
   if(!$('#detail-dialog').open)$('#detail-dialog').showModal();
@@ -92,15 +139,27 @@ function openDialog(html,eyebrow=t('dialog.serviceDetails')){
 function serviceDetails(id){
   const s=SERVICES.find(s=>s.id===id);if(!s)return;
   const src=SOURCES[s.source];
-  openDialog(`<div class="dialog-title-row"><span class="service-icon service-icon-${s.category}">${icon(serviceIcon(s))}</span><div><h2 id="dialog-title">${escapeHTML(s.name)}</h2><div class="detail-code">${escapeHTML(s.id)}${s.perUser?'_…':''}<button data-copy-name="${s.id}" aria-label="${escapeHTML(t('details.copyName'))}">${icon('copy')}</button></div></div></div><div class="detail-tags">${badge(s)}${riskBadge(s)}<span class="category-tag">${categoryName(s.category)}</span></div>${riskDetails(s)}${s.description?`<p class="service-explainer">${escapeHTML(s.description)}</p>`:''}${s.availability?`<div class="service-availability"><strong>${t('details.checkBuild')}</strong>${escapeHTML(s.availability)}</div>`:''}${settingsPanel(s)}<div class="detail-section"><h3>${t('details.when')}</h3><p>${escapeHTML(s.summary)}</p></div><div class="detail-section"><h3>${t('details.changes')}</h3><p>${escapeHTML(s.tradeoff)}</p></div><div class="detail-section"><h3>${t('details.recommendation')}</h3><p>${escapeHTML(s.advice)}</p></div><div class="detail-callout"><h3>${s.perUser?t('details.perUserHeading'):t('details.configHeading')}</h3><p>${s.perUser?t('details.perUserText'):t('details.configText')}</p></div>${isScriptEligible(s)?`<button class="primary-button add-script-button" data-add-script="${s.id}">${icon('terminal')}${state.selected.has(s.id)?t('details.selectedOpenBuilder'):t('details.addToScript')}</button>`:''}<div class="detail-bottom"><a class="source-link" href="${src.url}" target="_blank" rel="noopener noreferrer">${t('details.reference')} ${icon('external')}</a><button class="text-button" data-dialog="guide">${t('details.howToChange')}</button></div>`);
+  state.service=s.id;
+  openDialog(`<div class="dialog-title-row"><span class="service-icon service-icon-${s.category}">${icon(serviceIcon(s))}</span><div><h2 id="dialog-title">${escapeHTML(s.name)}</h2><div class="detail-code">${escapeHTML(s.id)}${s.perUser?'_…':''}<button data-copy-name="${s.id}" aria-label="${escapeHTML(t('details.copyName'))}">${icon('copy')}</button></div></div></div><div class="detail-tags">${badge(s)}${riskBadge(s)}<span class="category-tag">${categoryName(s.category)}</span></div><div class="service-link"><button class="secondary-button" data-copy-link="${s.id}">${icon('copy')}${t(isOnline()?'details.copyLink':'details.copyPublicLink')}</button>${isOnline()?'':`<p class="small-note">${t('details.publicLinkNote',{host:escapeHTML(publicSite().replace(/^https:\/\/|\/$/g,''))})}</p>`}<label class="manual-link" hidden>${t('details.manualLink')}<input type="text" readonly value="${escapeHTML(serviceLink(s.id))}"></label></div>${riskDetails(s)}${s.description?`<p class="service-explainer">${escapeHTML(s.description)}</p>`:''}${s.availability?`<div class="service-availability"><strong>${t('details.checkBuild')}</strong>${escapeHTML(s.availability)}</div>`:''}${settingsPanel(s)}<div class="detail-section"><h3>${t('details.when')}</h3><p>${escapeHTML(s.summary)}</p></div><div class="detail-section"><h3>${t('details.changes')}</h3><p>${escapeHTML(s.tradeoff)}</p></div><div class="detail-section"><h3>${t('details.recommendation')}</h3><p>${escapeHTML(s.advice)}</p></div><div class="detail-callout"><h3>${s.perUser?t('details.perUserHeading'):t('details.configHeading')}</h3><p>${s.perUser?t('details.perUserText'):t('details.configText')}</p></div>${isScriptEligible(s)?`<button class="primary-button add-script-button" data-add-script="${s.id}">${icon('terminal')}${state.selected.has(s.id)?t('details.selectedOpenBuilder'):t('details.addToScript')}</button>`:''}<div class="detail-bottom"><a class="source-link" href="${src.url}" target="_blank" rel="noopener noreferrer">${t('details.reference')} ${icon('external')}</a><button class="text-button" data-dialog="guide">${t('details.howToChange')}</button></div>`);
 }
 const inventoryCommand='Get-CimInstance Win32_Service |\n  Sort-Object DisplayName |\n  Select-Object DisplayName, Name, State, StartMode |\n  Format-Table -AutoSize';
 function codeBlock(text,id){return `<div class="code-block"><pre id="${id}">${escapeHTML(text)}</pre><button class="copy-button" data-copy-block="${id}">${icon('copy')}${t('copy.command')}</button></div>`;}
-const restorePointLink=()=>`<p class="backup-inline-link">${t('restorePoint.prefix')} <a href="#repair" data-view="repair" data-backup-jump="system-restore-title">${t('restorePoint.link')}</a>.</p>`;
+const restorePointAnchor=()=>`<a href="#repair" data-view="repair" data-backup-jump="system-restore-title">${t('restorePoint.link')}</a>`;
+const restorePointLink=()=>`<p class="backup-inline-link">${t('restorePoint.prefix')} ${restorePointAnchor()}.</p>`;
 function showGuide(){openDialog(`<h2 id="dialog-title">${t('guide.title')}</h2><p class="lead">${t('guide.lead')}</p><div class="guide-actions"><button class="primary-button" data-open-builder>${icon('terminal')}${t('guide.openBuilder')}</button><button class="run-instructions-link" data-dialog="run">${icon('book')}${t('guide.runUndo')}</button></div>${restorePointLink()}<h3 class="guide-manual-heading">${t('guide.manualHeading')}</h3><ol class="guide-steps">${[1,2,3,4].map(n=>`<li><h3>${t(`guide.step${n}.title`)}</h3><p>${t(`guide.step${n}.text`)}</p></li>`).join('')}</ol><div class="guide-legend">${['automatic','manual','disabled'].map(k=>`<div><h3>${t(`guide.${k}.title`)}</h3><p>${t(`guide.${k}.text`)}</p></div>`).join('')}</div><div class="detail-callout"><h3>${t('guide.managedHeading')}</h3><p>${t('guide.managedText')}</p></div>`, t('guide.eyebrow'));}
 function showSources(){openDialog(`<h2 id="dialog-title">${t('sources.title')}</h2><p class="lead">${t('sources.lead',{count:SERVICES.length})}</p><ul class="source-list">${Object.values(SOURCES).map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.title)} ↗</a><p>${escapeHTML(s.note)}</p></li>`).join('')}</ul>`, t('sources.eyebrow'));}
 function showInventory(){openDialog(`<h2 id="dialog-title">${t('inventory.title')}</h2><p class="lead">${t('inventory.lead')}</p>${codeBlock(inventoryCommand,'inventory-command')}<div class="detail-section"><h3>${t('inventory.matchHeading')}</h3><p>${t('inventory.matchText')}</p></div><p class="small-note">${t('inventory.note')}</p>`, t('inventory.eyebrow'));}
-function showRunInstructions(){openDialog(`<h2 id="dialog-title">${t('run.title')}</h2><p class="lead">${t('run.lead')}</p>${restorePointLink()}<ol class="guide-steps"><li><h3>${t('run.step1.title')}</h3><p>${t('run.step1.text')}</p></li><li><h3>${t('run.step2.title')}</h3><p>${t('run.step2.text')}</p>${codeBlock('Set-Location -LiteralPath "C:\\Users\\YourName\\Downloads"','run-folder')}<p class="small-note">${t('run.step2.note')}</p></li><li><h3>${t('run.step3.title')}</h3><p>${t('run.step3.text')}</p>${codeBlock('Unblock-File -LiteralPath ".\\Winwise-Services.ps1"\nSet-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned','run-policy')}<p class="execution-policy-note">${t('run.step3.note')}</p></li><li><h3>${t('run.step4.title')}</h3><p>${t('run.step4.text')}</p>${codeBlock('.\\Winwise-Services.ps1 -WhatIf','run-preview')}</li><li><h3>${t('run.step5.title')}</h3><p>${t('run.step5.text')}</p>${codeBlock('.\\Winwise-Services.ps1','run-apply')}</li><li><h3>${t('run.step6.title')}</h3><p>${t('run.step6.text')}</p>${codeBlock('.\\Winwise-Services.ps1 -RestoreFrom ".\\Winwise-backup-YOUR-RUN.json"','run-restore')}</li></ol><div class="detail-callout"><h3>${t('run.backupHeading')}</h3><p>${t('run.backupText')}</p></div><a class="source-link" href="${SOURCES.powershell.url}" target="_blank" rel="noopener noreferrer">${t('run.docs')} ${icon('external')}</a>`, t('run.eyebrow'));}
+function showRunInstructions(){
+  const step=(n,extra='')=>`<li><h3>${t(`run.step${n}.title`)}</h3><p>${t(`run.step${n}.text`)}</p>${extra}</li>`;
+  openDialog(`<h2 id="dialog-title">${t('run.title')}</h2><p class="lead">${t('run.lead')}</p><ol class="guide-steps">${[
+    step(1,`<p class="backup-inline-link">${restorePointAnchor()}</p>`),
+    step(2),
+    step(3,codeBlock('Set-Location -LiteralPath "C:\\Users\\YourName\\Downloads"','run-folder')+`<p class="small-note">${t('run.step3.note')}</p>`),
+    step(4,codeBlock('.\\Winwise-Services.ps1 -WhatIf','run-preview')),
+    step(5,codeBlock('.\\Winwise-Services.ps1','run-apply')),
+    step(6,codeBlock('.\\Winwise-Services.ps1 -RestoreFrom ".\\Winwise-backup-YOUR-RUN.json"','run-restore'))
+  ].join('')}</ol><div class="detail-callout"><h3>${t('run.backupHeading')}</h3><p>${t('run.backupText')}</p></div><section class="detail-section" aria-labelledby="run-blocked-title"><h3 id="run-blocked-title">${t('run.blocked.title')}</h3><p>${t('run.blocked.text')}</p>${codeBlock('Get-ExecutionPolicy -List','run-policy-check')}<p>${t('run.blocked.policy')}</p><h4>${t('run.blocked.unblockTitle')}</h4><p>${t('run.blocked.unblockText')}</p>${codeBlock('Unblock-File -LiteralPath ".\\Winwise-Services.ps1"','run-unblock')}<h4>${t('run.blocked.sessionTitle')}</h4><p>${t('run.blocked.sessionText')}</p>${codeBlock('Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned','run-policy')}<p class="execution-policy-note">${t('run.blocked.sessionNote')}</p></section><p><a class="source-link" href="${SOURCES.executionPolicy.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(SOURCES.executionPolicy.title)} ${icon('external')}</a></p><a class="source-link" href="${SOURCES.powershell.url}" target="_blank" rel="noopener noreferrer">${t('run.docs')} ${icon('external')}</a>`, t('run.eyebrow'));
+}
 function showFeatureServices(id){
   const group=FEATURE_GROUPS.find(group=>group.id===id);if(!group)return;
   const services=group.services.map(id=>SERVICES.find(service=>service.id===id)).filter(Boolean);
@@ -130,8 +189,8 @@ function builderIndividualChoices(){
 }
 function renderBuilderOnce(){
   if($('#builder').children.length)return;
-  $('#builder').innerHTML=`<div class="builder-heading"><div><p class="section-label">${t('builder.label')}</p><h2 id="builder-title">${t('builder.title')}</h2><p>${t('builder.lead')}</p>${restorePointLink()}</div><button class="back-link" data-back-directory>${t('builder.back')}</button></div><div class="builder-layout"><div class="builder-options"><div class="preset-card"><span class="preset-icon">${icon('sliders')}</span><div><h3>${t('builder.presetTitle')}</h3><p>${t('builder.presetText')}</p></div><button id="use-preset">${t('builder.usePreset')} ${icon('arrow')}</button></div><div class="step-heading"><span>01</span><div><h3>${t('builder.step1.title')}</h3><p>${t('builder.step1.text')}</p></div></div><div class="feature-grid">${FEATURE_GROUPS.map(g=>`<label class="feature-card"><input type="checkbox" data-feature="${g.id}"><span class="feature-card-top">${icon(g.icon)}<span class="custom-checkbox" aria-hidden="true">${icon('check')}</span></span><strong>${escapeHTML(g.title)}</strong><span class="feature-description">${escapeHTML(g.description)}</span><span class="feature-count">${tn('builder.serviceCount',g.services.length)}</span><span class="selection-inclusion" data-feature-inclusion="${g.id}" hidden></span></label>`).join('')}</div><div class="step-heading advanced-heading"><span>02</span><div><h3>${t('builder.step2.title')}</h3><p>${t('builder.step2.text')}</p></div></div><div class="advanced-choices">${['SysMain','WSearch','DiagTrack'].filter(id=>SCRIPT_IDS.includes(id)).map(builderAdvancedChoice).join('')}</div><details class="individual-picker"><summary>${t('builder.pickerSummary')} <span>${t('builder.pickerCount',{n:SCRIPT_IDS.length})}</span></summary><p>${t('builder.pickerText')}</p>${builderIndividualChoices()}</details><div class="builder-boundary">${icon('shield')}<p>${t('builder.boundary')}</p></div></div><aside class="builder-summary" aria-labelledby="selection-title"><div class="summary-title"><span>${t('builder.summaryTitle')}</span>${icon('terminal')}</div><div class="summary-body"><div class="summary-count"><h3 id="selection-title">${t('builder.selection')}</h3><button id="clear-selection">${t('builder.clear')}</button></div><p id="selected-count" role="status" aria-live="polite"></p><div id="selected-services"></div><div class="script-properties"><span>${icon('eye')}<strong>${t('builder.dryRun')}</strong></span><span>${icon('copy')}<strong>${t('builder.savedFirst')}</strong></span><span>${icon('undo')}<strong>${t('builder.restore')}</strong></span></div><button id="download-script" class="primary-button">${icon('download')}${t('builder.download')}</button><button id="preview-script" class="secondary-button">${icon('terminal')}${t('builder.preview')}</button><p id="template-status" class="small-note"></p><button data-dialog="run" class="run-instructions-link">${t('builder.runUndo')} ${icon('external')}</button><p class="builder-expectation">${t('builder.expectation')}</p></div></aside></div>`;
-  $$('.feature-count').forEach((count,index)=>{const group=FEATURE_GROUPS[index];count.dataset.featureInfo=group.id;count.tabIndex=0;count.setAttribute('role','button');count.setAttribute('aria-label',tn('builder.serviceCountLabel',group.services.length,{title:group.title}));count.textContent=tn('builder.serviceCountView',group.services.length);});
+  $('#builder').innerHTML=`<div class="builder-heading"><div><p class="section-label">${t('builder.label')}</p><h2 id="builder-title">${t('builder.title')}</h2><p>${t('builder.lead')}</p>${restorePointLink()}</div><button class="back-link" data-back-directory>${t('builder.back')}</button></div><p class="managed-note" role="note">${t('builder.managed')}</p><div class="builder-layout"><div class="builder-options"><div class="preset-card"><span class="preset-icon">${icon('sliders')}</span><div><h3>${t('builder.presetTitle')}</h3><p>${t('builder.presetText')}</p></div><button id="use-preset">${t('builder.usePreset')} ${icon('arrow')}</button></div><div class="step-heading"><span>01</span><div><h3>${t('builder.step1.title')}</h3><p>${t('builder.step1.text')}</p></div></div><div class="feature-grid">${FEATURE_GROUPS.map(g=>`<label class="feature-card"><input type="checkbox" data-feature="${g.id}"><span class="feature-card-top">${icon(g.icon)}<span class="custom-checkbox" aria-hidden="true">${icon('check')}</span></span><strong>${escapeHTML(g.title)}</strong><span class="feature-description">${escapeHTML(g.description)}</span><span class="feature-count">${tn('builder.serviceCount',g.services.length)}</span><span class="selection-inclusion" data-feature-inclusion="${g.id}" hidden></span></label>`).join('')}</div><div class="step-heading advanced-heading"><span>02</span><div><h3>${t('builder.step2.title')}</h3><p>${t('builder.step2.text')}</p></div></div><div class="advanced-choices">${['SysMain','WSearch','DiagTrack'].filter(id=>SCRIPT_IDS.includes(id)).map(builderAdvancedChoice).join('')}</div><details class="individual-picker"><summary>${t('builder.pickerSummary')} <span>${t('builder.pickerCount',{n:SCRIPT_IDS.length})}</span></summary><p>${t('builder.pickerText')}</p>${builderIndividualChoices()}</details><div class="builder-boundary">${icon('shield')}<p>${t('builder.boundary')}</p></div></div><aside class="builder-summary" aria-labelledby="selection-title"><div class="summary-title"><span>${t('builder.summaryTitle')}</span>${icon('terminal')}</div><div class="summary-body"><div class="summary-count"><h3 id="selection-title">${t('builder.selection')}</h3><button id="clear-selection">${t('builder.clear')}</button></div><p id="selected-count" role="status" aria-live="polite"></p><p class="small-note selection-plan">${t('builder.plan')}</p><div id="selected-services"></div><div class="script-properties"><span>${icon('eye')}<strong>${t('builder.dryRun')}</strong></span><span>${icon('copy')}<strong>${t('builder.savedFirst')}</strong></span><span>${icon('undo')}<strong>${t('builder.restore')}</strong></span></div><p class="managed-reminder" id="managed-reminder">${t('builder.managedShort')}</p><button id="download-script" class="primary-button" aria-describedby="managed-reminder">${icon('download')}${t('builder.download')}</button><button id="preview-script" class="secondary-button">${icon('terminal')}${t('builder.preview')}</button><p id="template-status" class="small-note"></p><button data-dialog="run" class="run-instructions-link">${t('builder.runUndo')} ${icon('external')}</button><p class="builder-expectation">${t('builder.expectation')}</p></div></aside></div>`;
+  $$('.feature-count').forEach((count,index)=>{const group=FEATURE_GROUPS[index];count.dataset.featureInfo=group.id;count.tabIndex=0;count.setAttribute('role','button');count.textContent=tn('builder.serviceCountView',group.services.length);count.setAttribute('aria-label',`${count.textContent}: ${group.title}`);});
   const intro=document.createElement('div');intro.className='script-features-intro';intro.textContent=t('builder.featuresIntro');$('.script-properties').before(intro);
 }
 function companionParents(id){
@@ -156,19 +215,20 @@ function updateBuilder(){
     const note=input.closest('label').querySelector('[data-inclusion-for]');
     if(note){note.hidden=!parents.length;note.textContent=parents.length?t('builder.includedWithKeep',{names:parents.join(', ')}):'';}
   });
-  const selected=SERVICES.filter(s=>state.selected.has(s.id));
+  // The same set, in the same order, as $SelectedServices in the generated script.
+  const selected=[...state.selected].map(id=>SERVICES.find(s=>s.id===id));
   $('#selected-count').innerHTML=tn('builder.selectedCount',selected.length);
   $('#selected-services').innerHTML=selected.length?selected.map(s=>{
     const parents=companionParents(s.id);
-    return `<div class="selected-service"><div><strong>${escapeHTML(s.name)}</strong><code>${s.id}</code>${parents.length?`<span class="selection-inclusion">${t('builder.includedWith',{names:parents.map(escapeHTML).join(', ')})}</span>`:''}<button class="builder-read-more" data-service="${s.id}">${t('builder.readMore')}</button></div><button data-remove-service="${s.id}"${parents.length?' disabled':''} aria-label="${escapeHTML(parents.length?t('builder.removeFirst',{parents:parents.join(', '),name:s.name}):t('builder.remove',{name:s.name}))}">${icon(parents.length?'lock':'close')}</button></div>`;
+    return `<div class="selected-service"><div><strong>${escapeHTML(s.name)}</strong><code>${s.id}</code><p class="selection-tradeoff"><b>${t('builder.ifDisabled')}</b> ${escapeHTML(s.tradeoff)}</p>${parents.length?`<span class="selection-inclusion">${t('builder.includedWith',{names:parents.map(escapeHTML).join(', '),name:escapeHTML(s.name)})}</span>`:''}<button class="builder-read-more" data-service="${s.id}">${t('builder.readMore')}</button></div><button data-remove-service="${s.id}"${parents.length?' disabled':''} aria-label="${escapeHTML(parents.length?t('builder.removeFirst',{parents:parents.join(', '),name:s.name}):t('builder.remove',{name:s.name}))}">${icon(parents.length?'lock':'close')}</button></div>`;
   }).join(''):`<div class="selection-empty">${icon('sliders')}<p>${t('builder.empty')}</p></div>`;
   $('#download-script').disabled=!selected.length||!state.template;$('#preview-script').disabled=!selected.length||!state.template;$('#clear-selection').disabled=!selected.length;
   $('#template-status').textContent=t(state.templateError?'builder.templateError':!state.template?'builder.templateLoading':'builder.templateReady');
 }
 function currentScript(){return buildPowerShell(state.template,[...state.selected]);}
-function previewScript(){if(!state.template||!state.selected.size)return;openDialog(`<h2 id="dialog-title">${t('preview.title')}</h2><p class="lead">${tn('preview.lead',state.selected.size)}</p><div class="code-block script-preview"><pre id="generated-script">${escapeHTML(currentScript())}</pre><button class="copy-button" data-copy-block="generated-script">${icon('copy')}${t('copy.script')}</button></div><div class="detail-bottom"><button id="download-script-dialog" class="primary-button">${icon('download')}${t('preview.download')}</button><button class="text-button" data-dialog="run">${t('preview.runUndo')}</button></div>`, t('preview.eyebrow'));}
+function previewScript(){if(!state.template||!state.selected.size)return;openDialog(`<h2 id="dialog-title">${t('preview.title')}</h2><p class="lead">${tn('preview.lead',state.selected.size)}</p><div class="code-block script-preview"><pre id="generated-script">${escapeHTML(currentScript())}</pre><button class="copy-button" data-copy-block="generated-script">${icon('copy')}${t('copy.script')}</button></div><div class="detail-bottom"><button id="download-script-dialog" class="primary-button" aria-describedby="managed-reminder-dialog">${icon('download')}${t('preview.download')}</button><button class="text-button" data-dialog="run">${t('preview.runUndo')}</button></div><p class="managed-reminder" id="managed-reminder-dialog">${t('builder.managedShort')}</p>`, t('preview.eyebrow'));}
 function downloadScript(){try{const blob=new Blob(['\ufeff'+currentScript()],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Winwise-Services.ps1';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast(t('toast.downloaded'));}catch{toast(t('toast.scriptError'));}}
-async function copyText(value,button){try{await navigator.clipboard.writeText(value);const previous=button.innerHTML;button.innerHTML=icon('check')+(button.classList.contains('copy-button')?t('copy.done'):'');const originalLabel=button.getAttribute('aria-label');button.setAttribute('aria-label',t('copy.done'));setTimeout(()=>{if(button.isConnected){button.innerHTML=previous;if(originalLabel)button.setAttribute('aria-label',originalLabel);else button.removeAttribute('aria-label');}},1800);toast(t('toast.copied'));}catch{toast(t('toast.copyUnavailable'));}}
+async function copyText(value,button,manual){try{await navigator.clipboard.writeText(value);const previous=button.innerHTML;button.innerHTML=icon('check')+(button.matches('.copy-button, [data-copy-link]')?t('copy.done'):'');const originalLabel=button.getAttribute('aria-label');button.setAttribute('aria-label',t('copy.done'));setTimeout(()=>{if(button.isConnected){button.innerHTML=previous;if(originalLabel)button.setAttribute('aria-label',originalLabel);else button.removeAttribute('aria-label');}},1800);toast(t('toast.copied'));}catch{if(manual){manual.hidden=false;const field=manual.querySelector('input');field.focus();field.select();}else toast(t('toast.copyUnavailable'));}}
 document.addEventListener('click',event=>{
   const language=event.target.closest('[data-language]');if(language){setLanguage(language.dataset.language,true);return;}
   const featureInfo=event.target.closest('[data-feature-info]');if(featureInfo){event.preventDefault();event.stopPropagation();showFeatureServices(featureInfo.dataset.featureInfo);return;}
@@ -176,13 +236,14 @@ document.addEventListener('click',event=>{
   const backupJump=event.target.closest('[data-backup-jump]');if(backupJump){event.preventDefault();jumpTo(backupJump.dataset.backupJump);return;}
   const category=event.target.closest('[data-category]');if(category){state.category=category.dataset.category;state.status='all';state.query='';$('#search').value='';setView('directory');renderDirectory();return;}
   const status=event.target.closest('[data-status]');if(status){state.status=status.dataset.status;renderDirectory();return;}
-  const serviceButton=event.target.closest('[data-service]');if(serviceButton){serviceDetails(serviceButton.dataset.service);return;}
+  const serviceButton=event.target.closest('[data-service]');if(serviceButton){openService(serviceButton.dataset.service);return;}
   const modal=event.target.closest('[data-dialog]');if(modal){({guide:showGuide,sources:showSources,inventory:showInventory,run:showRunInstructions})[modal.dataset.dialog]?.();return;}
   const add=event.target.closest('[data-add-script]');if(add){if(SCRIPT_IDS.includes(add.dataset.addScript)&&!state.selected.has(add.dataset.addScript))state.requested.add(add.dataset.addScript);$('#detail-dialog').close();navigate('builder');return;}
   if(event.target.closest('[data-open-builder]')){$('#detail-dialog').close();navigate('builder');return;}
   if(event.target.closest('[data-back-directory]')){navigate('directory');return;}
   const remove=event.target.closest('[data-remove-service]');if(remove){if(!companionParents(remove.dataset.removeService).length)state.requested.delete(remove.dataset.removeService);updateBuilder();return;}
   const copy=event.target.closest('[data-copy-block]');if(copy){const block=document.getElementById(copy.dataset.copyBlock);if(block)copyText(block.textContent,copy);return;}
+  const copyLink=event.target.closest('[data-copy-link]');if(copyLink){copyText(serviceLink(copyLink.dataset.copyLink),copyLink,copyLink.parentElement.querySelector('.manual-link'));return;}
   const copyName=event.target.closest('[data-copy-name]');if(copyName){copyText(copyName.dataset.copyName,copyName);return;}
   if(event.target.closest('#use-preset')){state.requested=new Set(CONSERVATIVE_PRESET);updateBuilder();toast(t('toast.preset'));return;}
   if(event.target.closest('#clear-selection')){state.requested.clear();updateBuilder();return;}
@@ -202,11 +263,12 @@ settingsTooltip.addEventListener('focusin',()=>settingsTooltip.classList.remove(
 document.addEventListener('keydown',event=>{if(event.key==='Escape')settingsTooltip.classList.add('tooltip-dismissed');});
 $('#search').addEventListener('input',event=>{state.query=event.target.value;renderDirectory();});
 $('#sort').addEventListener('change',event=>{state.sort=event.target.value;renderDirectory();});
+$('#detail-dialog').addEventListener('close',leaveService);
 $('#detail-dialog').addEventListener('click',event=>{if(event.target===$('#detail-dialog')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}});
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!$('#detail-dialog').open&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){event.preventDefault();navigate('directory');$('#search').focus();}});
 document.addEventListener('keydown',event=>{const featureInfo=event.target.closest?.('[data-feature-info]');if(featureInfo&&(event.key==='Enter'||event.key===' ')){event.preventDefault();showFeatureServices(featureInfo.dataset.featureInfo);}});
-window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
-window.addEventListener('popstate',()=>setView(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>showRoute());
+window.addEventListener('popstate',()=>showRoute());
 if(!window.WinwiseIntro)delete document.documentElement.dataset.intro;
-applyLanguage(getInitialLanguage());renderCounts();fillIcons();renderDirectory();setView(location.hash.slice(1));
+applyLanguage(getInitialLanguage());renderCounts();fillIcons();renderDirectory();showRoute(true);
 const embeddedTemplate=document.getElementById('winwise-template');(embeddedTemplate?Promise.resolve(embeddedTemplate.textContent):fetch('script-template.ps1').then(response=>{if(!response.ok)throw new Error('Template unavailable');return response.text();})).then(template=>{if(!template.startsWith('#Requires')||!template.includes('__SERVICE_NAMES__'))throw new Error('Invalid template');state.template=template;updateBuilder();}).catch(()=>{state.templateError=true;updateBuilder();});

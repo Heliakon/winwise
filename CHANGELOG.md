@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.9 — December 30, 2026
+
+### Added
+
+- **Links to a single service.** **Copy link** in the service details copies an address such as `#service/Spooler`. It uses the Windows service name, so it works in every language. Back, Forward, Escape and reload work as expected, and an unknown or damaged link opens the directory with a message. A link never selects a service, and it contains no choices or system data.
+- In the downloaded file, the button is called **Copy public link** and copies the address of the online guide, so your local file path isn't shared. If the browser blocks copying, the link appears in a field you can copy from.
+- **Selection summary** in the script builder: each service with its display name, service name and what stops working, plus the reason when Windows Search adds Work Folders. It uses the same list, in the same order, as the generated script, and explains that the real run can skip services.
+- **Work-computer guidance** near the top of the script builder and beside both download buttons. The guide is intended for personal PCs and doesn't approve changes to managed devices. The Remote Registry note stays.
+- `tools/test-app.mjs` checks links, history, the summary, the safety guidance, headings and accessible names. GitHub Actions runs it.
+- `WINDOWS-TEST-PLAN.md` describes how to test a real apply and restore in a disposable Windows 11 VM.
+
+### Fixed
+
+- **Clean install** no longer tells you to delete the partitions on Disk 0. It now asks for a checked backup, has you identify the Windows drive by model, disk ID, location path and size before and during Setup, explains why a disk number alone isn't enough, and tells you to stop if you aren't sure. The warning comes before the steps.
+- **Running a script:** the README, the instructions in the site and the comments in the script now describe the same steps. Applying comes only after your review, undo uses the first backup that lists the service, and a restore that fails for some services is explained.
+- **Blocked scripts:** unblocking one reviewed file and allowing scripts in the current window are now separate steps, each only for the error it solves. The instructions tell you to stop if an organization policy blocks the script.
+- Accessibility: **Useful tools** no longer skips a heading level, and the accessible names of the service count, service entries and **View** controls contain their visible text.
+
+### Updated
+
+- The visible version is **v1.9**. Generated scripts carry the v1.9 label and new comments; their behavior is unchanged.
+- The displayed guide-content date is **December 29, 2026**, for the clean-install steps and the run and undo instructions.
+
+The directory still has **157 entries**, and the builder still offers **28 services** in **12 feature groups**. Service entries were not changed or reviewed again. The clean-install steps were compared with Microsoft's reinstall and multiple-drive documentation on December 29, 2026, but not tested on a PC. Applying and restoring a script was not tested on a real Windows 11 installation for this release.
+
 ## v1.8.1 — November 27, 2026
 
 ### Added

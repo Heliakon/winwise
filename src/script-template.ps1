@@ -1,19 +1,26 @@
 #Requires -Version 5.1
 #Requires -RunAsAdministrator
 <#
-Winwise v1.8.1 - selected Windows 11 services
-Review the selected names and tradeoffs before running on your own PC.
+Winwise v1.9 - selected Windows 11 services
+For personal PCs. Ask your IT team before running this on a managed device.
+
+1. Create a Windows System Restore point named "Before Winwise".
+2. Review $SelectedServices below and the tradeoffs of each service.
+3. Open PowerShell as administrator in the folder that contains this script.
+4. Preview: .\Winwise-Services.ps1 -WhatIf
+5. Apply after your review: .\Winwise-Services.ps1
+   Then restart and test your normal apps and devices.
+6. Undo: .\Winwise-Services.ps1 -RestoreFrom '.\Winwise-backup-....json'
+   Use the first backup that lists the services you want to restore.
+
+Keep this script and its backups. The JSON backup covers the settings of the
+selected services only; it is not a backup of your files or of Windows.
+A restore can fail for some services. Read the warnings, keep the backup, and
+retry after fixing the reported problem.
 Selecting Windows Search in the builder also selects Work Folders; its file sync stops.
-Preview: .\Winwise-Services.ps1 -WhatIf
-Apply:   .\Winwise-Services.ps1
-Undo:    .\Winwise-Services.ps1 -RestoreFrom '.\Winwise-backup-....json'
-Use the exact backup path printed after applying. Keep this script and backup.
+Services flagged "Can break boot or sign-in" are excluded from this allowlist.
 No downloads, scheduled tasks, telemetry uploads, or security-service changes.
 Only service startup settings and running/stopped state are changed.
-Create a Windows System Restore point named "Before Winwise" before applying.
-The JSON backup covers selected services only; it is not a full system backup.
-Services flagged "Can break boot or sign-in" are excluded from this allowlist.
-Restart and test your normal workload afterward.
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param([string]$RestoreFrom)
